@@ -1,12 +1,8 @@
-// middleware/verifyToken.js
-// Revisa que la petición traiga un JWT válido en el header:
-//   Authorization: Bearer <token>
-
 const jwt = require('jsonwebtoken');
 
 function verifyToken(req, res, next) {
   const header = req.headers.authorization || '';
-  const [tipo, token] = header.split(' '); // "Bearer eyJ..." → ["Bearer", "eyJ..."]
+  const [tipo, token] = header.split(' '); 
 
   if (tipo !== 'Bearer' || !token) {
     return res.status(401).json({
@@ -17,7 +13,7 @@ function verifyToken(req, res, next) {
   try {
     // Verifica la firma con JWT_SECRET y que no haya expirado
     const datos = jwt.verify(token, process.env.JWT_SECRET);
-    req.usuario = { id: datos.id, rol: datos.rol }; // queda disponible para el controlador
+    req.usuario = { id: datos.id, rol: datos.rol }; 
     return next();
   } catch (error) {
     const message = error.name === 'TokenExpiredError'

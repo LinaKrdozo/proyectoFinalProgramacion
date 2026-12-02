@@ -1,21 +1,19 @@
 const { db } = require('../config/db');
 
-// 1. Busca un usuario por su nombre (trae el hash: solo se usa para el login)
+// Buscar un usuario por su nombre 
 async function buscarPorUsuario(usuario) {
-  const [filas] = await db.query(
-    'SELECT id, usuario, password, imagen, rol FROM usuarios WHERE usuario = ?',
-    [usuario]
-  );
-  return filas[0] || null;
+  const sql = 'SELECT id, usuario, password, imagen, rol FROM usuarios WHERE usuario = ?';
+  const respuesta = await db.query(sql, [usuario]);
+  const usuarios = respuesta[0];
+  return usuarios[0]; 
 }
 
-// 2. Busca un usuario por su id (SIN el hash: nunca se envía la contraseña)
+//  Buscar un usuario por su id 
 async function buscarPorId(id) {
-  const [filas] = await db.query(
-    'SELECT id, usuario, imagen, rol, creado_en FROM usuarios WHERE id = ?',
-    [id]
-  );
-  return filas[0] || null;
+  const sql = 'SELECT id, usuario, imagen, rol, creado_en FROM usuarios WHERE id = ?';
+  const respuesta = await db.query(sql, [id]);
+  const usuarios = respuesta[0];
+  return usuarios[0];
 }
 
 module.exports = { buscarPorUsuario, buscarPorId };

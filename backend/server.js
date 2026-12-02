@@ -1,11 +1,11 @@
-// server.js — Punto de entrada del backend
-
-require('dotenv').config(); // SIEMPRE de primero: carga el .env
+require('dotenv').config(); 
 
 const express = require('express');
 const cors = require('cors');
 require('./config/db'); // abre la conexión a MySQL
-const authRoutes = require('./routes/authRoutes'); // ← NUEVA
+const authRoutes = require('./routes/authRoutes');
+const hotelRoutes = require('./routes/hotelRoutes'); 
+const categoriaRoutes = require('./routes/categoriaRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,7 +18,9 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, data: null, message: 'API funcionando' });
 });
-app.use('/api/auth', authRoutes); // ← NUEVA
+app.use('/api/auth', authRoutes);
+app.use('/api/hoteles', hotelRoutes); 
+app.use('/api/categorias', categoriaRoutes);
 
 app.listen(PORT, () => {
   console.log(`API escuchando en http://localhost:${PORT}`);
