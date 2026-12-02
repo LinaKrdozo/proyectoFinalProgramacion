@@ -7,6 +7,7 @@ const authRoutes = require('./routes/authRoutes');
 const hotelRoutes = require('./routes/hotelRoutes'); 
 const categoriaRoutes = require('./routes/categoriaRoutes');
 const tipoHabitacionRoutes = require('./routes/tipoHabitacionRoutes');
+const clienteRoutes = require('./routes/clienteRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -23,6 +24,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/hoteles', hotelRoutes); 
 app.use('/api/categorias', categoriaRoutes);
 app.use('/api/tipos-habitacion', tipoHabitacionRoutes);
+app.use('/api/clientes', clienteRoutes);
 
 app.listen(PORT, () => {
   console.log(`API escuchando en http://localhost:${PORT}`);
