@@ -45,6 +45,18 @@
     {
       "key": "id_usuario",
       "value": ""
+    },
+    {
+      "key": "id_reserva",
+      "value": ""
+    },
+    {
+      "key": "id_reserva_2",
+      "value": ""
+    },
+    {
+      "key": "total_reservas",
+      "value": ""
     }
   ],
   "item": [
@@ -4497,6 +4509,1133 @@
               ],
               "path": [
                 "usuarios",
+                "99"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Reservas",
+      "item": [
+        {
+          "name": "Listar reservas (calcula total y habitaciones)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.test(\"La reserva 4 tiene 2 habitaciones y total 1.600.000\", () => {",
+                  "  const r4 = pm.response.json().data.find(r => r.id_reserva === 4);",
+                  "  pm.expect(Number(r4.num_habitaciones)).to.eql(2);",
+                  "  pm.expect(Number(r4.total)).to.eql(1600000);",
+                  "});",
+                  "pm.collectionVariables.set(\"total_reservas\", pm.response.json().data.length);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver reserva 4 (con sus habitaciones)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.test(\"Trae la lista de sus 2 habitaciones\", () => {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.habitaciones).to.be.an(\"array\").with.lengthOf(2);",
+                  "  pm.expect(d.habitaciones[0]).to.have.property(\"hotel\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "4"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lina crea reserva de particular sin huésped (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.collectionVariables.set(\"id_reserva\", pm.response.json().data.id_reserva);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 400000\n    },\n    {\n      \"id_habitacion\": 4,\n      \"precio\": 550000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver reserva creada (registrado_por del token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.test(\"La registró lina (dato del token), con 2 habitaciones y total 950.000\", () => {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.registrado_por).to.eql(\"lina\");",
+                  "  pm.expect(d.habitaciones.length).to.eql(2);",
+                  "  pm.expect(Number(d.total)).to.eql(950000);",
+                  "  pm.expect(d.nombre_huesped).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reservar habitación ocupada en fechas cruzadas (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-03\",\n  \"fecha_fin\": \"2027-03-07\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 400000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reservar la misma habitación desde el día de salida (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.collectionVariables.set(\"id_reserva_2\", pm.response.json().data.id_reserva);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-05\",\n  \"fecha_fin\": \"2027-03-07\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 400000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Agencia sin huésped (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 3,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 9,\n      \"precio\": 180000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lina edita la reserva: 1 habitación y huésped (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"Invitado de Carlos\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 4,\n      \"precio\": 550000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver reserva editada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.test(\"Ahora tiene 1 habitación y el huésped nuevo\", () => {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.habitaciones.length).to.eql(1);",
+                  "  pm.expect(d.nombre_huesped).to.eql(\"Invitado de Carlos\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar con habitación ocupada (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2026-12-21\",\n  \"fecha_fin\": \"2026-12-22\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 2,\n      \"precio\": 120000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Habitación inexistente (400, con rollback)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-04-01\",\n  \"fecha_fin\": \"2027-04-03\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 10,\n      \"precio\": 200000\n    },\n    {\n      \"id_habitacion\": 99,\n      \"precio\": 200000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Contar reservas: no quedó ninguna a medias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.test(\"No quedó ninguna reserva a medias (rollback)\", () => {",
+                  "  const antes = 2 + Number(pm.collectionVariables.get(\"total_reservas\"));",
+                  "  pm.expect(pm.response.json().data.length).to.eql(antes);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lina intenta eliminar reserva (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar reserva creada (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar segunda reserva creada (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/{{id_reserva_2}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{id_reserva_2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fecha de fin antes de la de inicio (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-10\",\n  \"fecha_fin\": \"2027-03-08\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 400000\n    },\n    {\n      \"id_habitacion\": 4,\n      \"precio\": 550000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Fecha que no existe (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-02-45\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 400000\n    },\n    {\n      \"id_habitacion\": 4,\n      \"precio\": 550000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sin habitaciones (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Habitación repetida en la misma reserva (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 1\n    },\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Precio negativo (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": -5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cliente inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reservas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 99,\n  \"nombre_huesped\": \"\",\n  \"fecha_inicio\": \"2027-03-01\",\n  \"fecha_fin\": \"2027-03-05\",\n  \"habitaciones\": [\n    {\n      \"id_habitacion\": 3,\n      \"precio\": 400000\n    },\n    {\n      \"id_habitacion\": 4,\n      \"precio\": 550000\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reserva inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reservas/99",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
                 "99"
               ]
             },
