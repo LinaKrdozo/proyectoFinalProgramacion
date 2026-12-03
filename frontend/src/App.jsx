@@ -5,6 +5,8 @@ import Dashboard from './pages/Dashboard';
 import RutaProtegida from './components/RutaProtegida';
 import Layout from './components/Layout';
 import Hoteles from './pages/Hoteles';
+import Categorias from './pages/Categorias';
+import TiposHabitacion from './pages/TiposHabitacion';
 
 function App() {
   return (
@@ -22,7 +24,10 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/hoteles" element={<Hoteles />} />
-        {/* Aquí iremos agregando: reservas, clientes, hoteles... */}
+
+        {/* Solo admin */}
+        <Route path="/categorias" element={<RutaProtegida roles={['admin']}><Categorias /></RutaProtegida>} />
+        <Route path="/tipos-habitacion" element={<RutaProtegida roles={['admin']}><TiposHabitacion /></RutaProtegida>} />
       </Route>
 
       {/* Cualquier otra dirección → al dashboard (y si no hay sesión, al login) */}
