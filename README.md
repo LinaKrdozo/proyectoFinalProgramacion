@@ -115,7 +115,7 @@ Para MySQL puedes usar una instalación local **o** [Docker Desktop](https://www
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/LinaKrdozo/NOMBRE-DEL-REPOSITORIO.git
+git clone https://github.com/LinaKrdozo/proyectoFinalProgramacion.git
 cd NOMBRE-DEL-REPOSITORIO
 ```
 
