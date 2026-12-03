@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-arena font-cuerpo text-marino antialiased;
+}
+
+h1, h2, h3 {
+  @apply font-titulo;
+}
