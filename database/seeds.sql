@@ -1,8 +1,8 @@
 USE cadena_hoteles_db;
 
---Usuarios de prueba (contraseñas hasheadas con bcrypt, 10 rounds):
--- admin --> admin123
--- lina  --> usuario123
+-- Usuarios de prueba (contraseñas hasheadas con bcrypt, 10 rounds):
+--   admin / admin123
+--   lina  / usuario123
 INSERT INTO usuarios (usuario, password, rol) VALUES
 ('admin', '$2b$10$2VMuLO3HgpP2EWu7hjYqDemVnysmoM2cqSvCJUoS2gfmUnB.XWDcG', 'admin'),
 ('lina',  '$2b$10$I9.nxi3pcVOU8yGd3/c9fu9C/3zdPAbKz6zjBJuDNA8ILEm0JrVLi', 'usuario');

@@ -5652,6 +5652,94 @@
           }
         }
       ]
+    },
+    {
+      "name": "11. Estadísticas",
+      "item": [
+        {
+          "name": "Resumen del dashboard (lina)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});",
+                  "pm.test(\"Trae todos los datos para las tarjetas\", () => {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d).to.have.keys(\"totalHoteles\", \"totalHabitaciones\", \"totalClientes\", \"reservasActivas\", \"ingresosMes\", \"proximasReservas\");",
+                  "  pm.expect(d.totalHoteles).to.eql(3);",
+                  "  pm.expect(d.totalHabitaciones).to.eql(12);",
+                  "  pm.expect(d.totalClientes).to.eql(5);",
+                  "  pm.expect(d.proximasReservas).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/estadisticas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "estadisticas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_lina}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumen sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato { success, data, message }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.keys(\"success\", \"data\", \"message\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/estadisticas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "estadisticas"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
     }
   ]
 }
