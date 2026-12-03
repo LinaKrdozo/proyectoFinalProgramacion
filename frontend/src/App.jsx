@@ -7,6 +7,8 @@ import Layout from './components/Layout';
 import Hoteles from './pages/Hoteles';
 import Categorias from './pages/Categorias';
 import TiposHabitacion from './pages/TiposHabitacion';
+import Clientes from './pages/Clientes';
+import Habitaciones from './pages/Habitaciones';
 
 function App() {
   return (
@@ -24,6 +26,8 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/hoteles" element={<Hoteles />} />
+        <Route path="/clientes" element={<Clientes />} />
+        <Route path="/habitaciones" element={<Habitaciones />} />
 
         {/* Solo admin */}
         <Route path="/categorias" element={<RutaProtegida roles={['admin']}><Categorias /></RutaProtegida>} />
