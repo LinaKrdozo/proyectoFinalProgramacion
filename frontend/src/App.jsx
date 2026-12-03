@@ -1,24 +1,29 @@
-// App.jsx — prueba temporal del carrusel
-import Carrusel from './components/Carrusel';
+// App.jsx — Rutas de la aplicación
 
-const FOTOS = ['/img/hotel1.jpg', '/img/hotel2.jpg', '/img/hotel3.jpg'];
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import RutaProtegida from './components/RutaProtegida';
 
 function App() {
   return (
-    <div className="h-screen">
-      <Carrusel imagenes={FOTOS}>
-        <div className="flex h-full items-center justify-center">
-          <div className="bg-white/95 p-10 text-center shadow-xl">
-            <h1 className="text-4xl font-light uppercase tracking-[0.3em] text-marino">
-              Hoteles del Eje
-            </h1>
-            <p className="mt-3 text-sm uppercase tracking-widest text-dorado">
-              Panel de administración
-            </p>
-          </div>
-        </div>
-      </Carrusel>
-    </div>
+    <Routes>
+      {/* Pública */}
+      <Route path="/login" element={<Login />} />
+
+      {/* Protegidas */}
+      <Route
+        path="/dashboard"
+        element={
+          <RutaProtegida>
+            <Dashboard />
+          </RutaProtegida>
+        }
+      />
+
+      {/* Cualquier otra dirección → al dashboard (y si no hay sesión, al login) */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
   );
 }
 

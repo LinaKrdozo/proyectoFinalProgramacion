@@ -10,6 +10,7 @@ const conexion = mysql.createConnection({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   dateStrings: true, // fechas como '2026-12-20' y no como objetos Date
+  allowPublicKeyRetrieval: true, // permite la autenticación de MySQL 8 sin TLS (solo desarrollo local)
 });
 
 // Avisa en la consola si la conexión funcionó o no
