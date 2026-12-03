@@ -1,10 +1,10 @@
 // App.jsx — Rutas de la aplicación
-
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import RutaProtegida from './components/RutaProtegida';
 import Layout from './components/Layout';
+import Hoteles from './pages/Hoteles';
 
 function App() {
   return (
@@ -21,6 +21,7 @@ function App() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/hoteles" element={<Hoteles />} />
         {/* Aquí iremos agregando: reservas, clientes, hoteles... */}
       </Route>
 
