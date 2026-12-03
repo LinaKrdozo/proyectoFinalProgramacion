@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import RutaProtegida from './components/RutaProtegida';
+import Layout from './components/Layout';
 
 function App() {
   return (
@@ -11,15 +12,17 @@ function App() {
       {/* Pública */}
       <Route path="/login" element={<Login />} />
 
-      {/* Protegidas */}
+      {/* Protegidas: todas usan el Layout (la barra arriba) */}
       <Route
-        path="/dashboard"
         element={
           <RutaProtegida>
-            <Dashboard />
+            <Layout />
           </RutaProtegida>
         }
-      />
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
+        {/* Aquí iremos agregando: reservas, clientes, hoteles... */}
+      </Route>
 
       {/* Cualquier otra dirección → al dashboard (y si no hay sesión, al login) */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
