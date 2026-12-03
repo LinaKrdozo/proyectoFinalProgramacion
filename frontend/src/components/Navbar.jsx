@@ -5,6 +5,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import Avatar from './Avatar';
 
 // Opciones del menú. "soloAdmin" indica las que el rol usuario no ve.
 const OPCIONES = [
@@ -83,7 +84,7 @@ function Navbar() {
         {/* Usuario conectado */}
         <div className="flex items-center gap-3">
           {usuario.imagen ? (
-            <img src={usuario.imagen} alt={usuario.usuario} className="h-9 w-9 rounded-full object-cover" />
+            <Avatar nombre={usuario.usuario} imagen={usuario.imagen} />
           ) : (
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-marino font-titulo text-sm uppercase text-white">
               {usuario.usuario.charAt(0)}

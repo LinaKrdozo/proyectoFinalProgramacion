@@ -9,6 +9,8 @@ import Categorias from './pages/Categorias';
 import TiposHabitacion from './pages/TiposHabitacion';
 import Clientes from './pages/Clientes';
 import Habitaciones from './pages/Habitaciones';
+import Usuarios from './pages/Usuarios';
+import Reservas from './pages/Reservas';
 
 function App() {
   return (
@@ -28,10 +30,12 @@ function App() {
         <Route path="/hoteles" element={<Hoteles />} />
         <Route path="/clientes" element={<Clientes />} />
         <Route path="/habitaciones" element={<Habitaciones />} />
+        <Route path="/reservas" element={<Reservas />} />
 
         {/* Solo admin */}
         <Route path="/categorias" element={<RutaProtegida roles={['admin']}><Categorias /></RutaProtegida>} />
         <Route path="/tipos-habitacion" element={<RutaProtegida roles={['admin']}><TiposHabitacion /></RutaProtegida>} />
+        <Route path="/usuarios" element={<RutaProtegida roles={['admin']}><Usuarios /></RutaProtegida>} />
       </Route>
 
       {/* Cualquier otra dirección → al dashboard (y si no hay sesión, al login) */}

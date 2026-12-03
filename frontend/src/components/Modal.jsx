@@ -3,13 +3,12 @@
 
 import { X } from 'lucide-react';
 
-function Modal({ abierto, titulo, onCerrar, children }) {
-  // Si no está abierto, no se dibuja nada
+function Modal({ abierto, titulo, onCerrar, children, ancho = 'max-w-lg' }) {
   if (!abierto) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-marino/60 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto bg-white shadow-2xl">
+      <div className={`max-h-[90vh] w-full ${ancho} overflow-y-auto bg-white shadow-2xl`}>
         {/* Encabezado */}
         <div className="flex items-center justify-between border-b border-marino/10 px-8 py-5">
           <div>
@@ -21,7 +20,7 @@ function Modal({ abierto, titulo, onCerrar, children }) {
           </button>
         </div>
 
-        {/* Contenido: el formulario */}
+        {/* Contenido */}
         <div className="px-8 py-6">{children}</div>
       </div>
     </div>
